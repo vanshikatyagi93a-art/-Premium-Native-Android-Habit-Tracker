@@ -17,7 +17,7 @@ object DatabaseModule {
     @Provides
     @Singleton
     fun provideAuraDatabase(@ApplicationContext context: Context): AuraDatabase {
-        return AuraDatabase.buildDatabase(context)
+        return AuraDatabase.getInstance(context)
     }
 
     @Provides

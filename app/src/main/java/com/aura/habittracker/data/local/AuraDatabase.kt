@@ -42,6 +42,15 @@ abstract class AuraDatabase : RoomDatabase() {
     companion object {
         const val DATABASE_NAME = "aura_habits.db"
 
+        @Volatile
+        private var INSTANCE: AuraDatabase? = null
+
+        fun getInstance(context: Context): AuraDatabase {
+            return INSTANCE ?: synchronized(this) {
+                INSTANCE ?: buildDatabase(context).also { INSTANCE = it }
+            }
+        }
+
         fun buildDatabase(context: Context): AuraDatabase {
             return Room.databaseBuilder(
                 context.applicationContext,
@@ -54,7 +63,7 @@ abstract class AuraDatabase : RoomDatabase() {
                     super.onCreate(db)
                     // Pre-populate with default categories & achievements
                     CoroutineScope(Dispatchers.IO).launch {
-                        val database = buildDatabase(context)
+                        val database = getInstance(context)
                         // Categories
                         database.categoryDao().insertCategories(
                             DefaultCategories.map {
